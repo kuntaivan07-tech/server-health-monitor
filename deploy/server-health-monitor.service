@@ -1,0 +1,29 @@
+[Unit]
+Description=Server Health & Uptime Monitor Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=monitor
+Group=monitor
+WorkingDirectory=/opt/server-health-monitor
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/server-health-monitor/.venv/bin/python /opt/server-health-monitor/main.py --config /opt/server-health-monitor/config.yaml
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# Systemd security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/server-health-monitor/data
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target
