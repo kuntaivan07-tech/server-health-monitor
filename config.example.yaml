@@ -1,0 +1,54 @@
+# Server Health & Uptime Monitor configuration
+# Copy to config.yaml and adjust thresholds / checks for your host.
+
+server_name: ""            # Empty = auto-detect system hostname
+check_interval_seconds: 30 # How often to run full system + service checks
+db_path: "data/monitor.db"
+log_level: "INFO"
+
+alerts:
+  consecutive_failures: 2  # Require N consecutive breaches before alerting (anti-flapping)
+  cooldown_minutes: 30     # Minimum interval between repeat alerts for the same ongoing issue
+  send_recovery: true      # Send RESOLVED notification with exact downtime duration
+  ssl_expiry_warn_days: 14 # Warn when HTTPS certificate expires within N days
+
+thresholds:
+  cpu_percent: 85.0
+  ram_percent: 85.0
+  swap_percent: 80.0
+  disk_percent: 85.0
+  load_per_core: 2.0       # Alert if 1-min load average / CPU cores exceeds this value (Linux)
+  disk_mountpoints: []     # Empty = check all physical partitions; or e.g. ["/", "/var"]
+
+# Linux systemd units to monitor (skipped automatically on non-Linux hosts)
+systemd_services:
+  - ssh
+  - nginx
+  # - postgresql
+  # - docker
+
+# TCP ports to monitor
+tcp_checks:
+  - name: "Local SSH"
+    host: "127.0.0.1"
+    port: 22
+    timeout: 3.0
+  # - name: "PostgreSQL"
+  #   host: "127.0.0.1"
+  #   port: 5432
+  #   timeout: 3.0
+
+# HTTP / HTTPS endpoints to monitor
+http_checks:
+  # - name: "Public Website"
+  #   url: "https://example.com/health"
+  #   expected_status: 200
+  #   contains: "ok"
+  #   timeout: 8.0
+  #   check_ssl: true
+
+telegram:
+  enabled: true
+  polling: true            # Enable interactive commands (/status, /top, /services, /uptime, /mute)
+  # Token, chat_id, and admin_ids are loaded from .env by default:
+  # TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, ADMIN_IDS
